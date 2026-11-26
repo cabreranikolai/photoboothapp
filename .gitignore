@@ -5,3 +5,6 @@ release/
 artifacts/
 *.log
 .npm-cache/
+client_secret*.json
+credentials.json
+google-drive.encrypted

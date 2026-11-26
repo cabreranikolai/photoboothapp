@@ -1,4 +1,300 @@
 @import 'tailwindcss';
+.client-mode-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: #c9dfcf;
+  cursor: pointer;
+  position: relative;
+}
+.client-mode-toggle input {
+  position: absolute;
+  right: 0;
+  width: 40px;
+  height: 24px;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.client-toggle-track {
+  width: 40px;
+  height: 24px;
+  border-radius: 16px;
+  background: #3a483f;
+  pointer-events: none;
+  position: relative;
+  transition: background 0.2s;
+}
+.client-toggle-track:after {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #9bab9f;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.2s;
+}
+.client-mode-toggle input:checked + .client-toggle-track {
+  background: #b5e6c5;
+}
+.client-mode-toggle input:checked + .client-toggle-track:after {
+  background: #244231;
+  transform: translateX(16px);
+}
+.client-mode-toggle input:focus-visible + .client-toggle-track {
+  outline: 2px solid #d7f1df;
+  outline-offset: 4px;
+}
+.client-mode-toggle:has(input:disabled) {
+  opacity: 0.5;
+  cursor: wait;
+}
+.client-shell .sidebar,
+.client-shell .page-heading,
+.client-shell .topbar-right > .milestone,
+.client-shell .topbar-right > .icon {
+  display: none;
+}
+.client-shell main {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+.client-shell {
+  background: radial-gradient(ellipse at 50% 10%, #263e2d 0, transparent 65%), #111b15;
+}
+.client-photoshoot {
+  max-width: 1350px;
+  min-height: calc(100vh - 65px);
+  margin: auto;
+  padding: 24px 42px 32px;
+}
+.client-event {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #afc9b7;
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+.client-welcome {
+  min-height: calc(100vh - 175px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+.client-orbit {
+  width: 140px;
+  height: 140px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #769981;
+  border-radius: 50%;
+  color: #c7e5cf;
+  background: #304c3890;
+  box-shadow:
+    0 0 0 20px #35503b25,
+    0 0 0 40px #35503b15;
+  margin: 45px 0 55px;
+}
+.client-welcome h1 {
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -2px;
+}
+.client-welcome > p {
+  font-size: 17px;
+  color: #a5bfad;
+  margin: 24px 0 32px;
+}
+.client-primary {
+  padding: 18px 32px;
+  font-size: 17px;
+  border-radius: 12px;
+  min-height: 60px;
+  gap: 20px;
+}
+.client-title {
+  text-align: center;
+  margin: 30px auto 26px;
+}
+.client-title h1 {
+  font-size: 32px;
+  font-weight: 400;
+}
+.client-title p {
+  font-size: 14px;
+  color: #9db8a5;
+  margin-top: 12px;
+}
+.client-frame-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  margin: 32px auto;
+  max-width: 1000px;
+}
+.client-frame-grid .template-card {
+  max-width: 390px;
+  width: 100%;
+  justify-self: center;
+}
+.client-frame-grid .template-cover {
+  height: 300px;
+}
+.client-frame-grid .template-info h3 {
+  font-size: 16px;
+}
+.client-camera {
+  max-width: 800px;
+  margin: auto;
+  position: relative;
+}
+.client-camera .capture-preview {
+  aspect-ratio: 16/10;
+  max-height: 52vh;
+}
+.client-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 22px 0;
+}
+.client-actions > .btn-secondary {
+  font-size: 14px;
+  padding: 16px 22px;
+}
+.client-shot-strip {
+  justify-content: center;
+}
+.client-saving {
+  position: absolute;
+  inset: 0;
+  background: #122318e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 22px;
+  font-size: 21px;
+  border-radius: 12px;
+  color: #ccebd5;
+}
+.client-spinner {
+  animation: client-spin 1.2s linear infinite;
+}
+@keyframes client-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.client-complete {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  margin: 45px auto;
+  max-width: 1100px;
+}
+.client-final-photo .capture-preview {
+  height: 65vh;
+  aspect-ratio: auto;
+  background: #0c150e;
+}
+.client-final-photo .capture-source {
+  display: none;
+}
+.client-complete-copy > svg {
+  color: #b5e6c5;
+  margin-bottom: 25px;
+}
+.client-complete-copy .eyebrow {
+  display: block;
+}
+.client-complete-copy h1 {
+  font-size: 40px;
+  font-weight: 400;
+  margin: 15px 0;
+}
+.client-complete-copy > p {
+  color: #a4bfae;
+  font-size: 16px;
+}
+.client-qr-pending {
+  padding: 25px;
+  border: 1px dashed #698571;
+  border-radius: 12px;
+  margin: 30px 0;
+  background: #213829;
+}
+.client-qr-pending h2 {
+  font-size: 18px;
+  font-weight: 500;
+  color: #cbe2d2;
+}
+.client-qr-pending p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #a3b9aa;
+  margin-top: 10px;
+}
+.client-cooldown {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #95af9e;
+  margin: 25px 0;
+}
+.client-cooldown strong {
+  color: #c8e5d1;
+}
+.client-photoshoot .capture-message {
+  max-width: 900px;
+  margin: 15px auto;
+}
+@media (max-width: 800px) {
+  .client-photoshoot {
+    padding: 20px;
+  }
+  .client-complete {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .client-final-photo .capture-preview {
+    height: 42vh;
+  }
+  .client-complete-copy {
+    text-align: center;
+  }
+  .client-complete-copy > svg {
+    margin: auto;
+  }
+  .client-cooldown {
+    justify-content: center;
+  }
+  .client-event {
+    flex-wrap: wrap;
+  }
+  .client-title h1 {
+    font-size: 26px;
+  }
+  .client-camera .capture-preview {
+    max-height: none;
+  }
+  .client-mode-toggle {
+    font-size: 11px;
+  }
+}
 .capture-workspace {
   padding: 0 30px 30px;
 }
@@ -1276,3 +1572,8 @@ kbd {
     width: 175px;
   }
 }
+.session-qr { margin: 18px 0; padding: 18px; border: 1px solid #64766b55; border-radius: 16px; }
+.session-qr h2 { font-size: 20px; margin: 0 0 12px; }
+.session-qr p { font-size: 14px; line-height: 1.5; }
+.download-qr { display: block; width: 240px; max-width: 100%; height: auto; border-radius: 8px; margin: 12px auto; }
+.session-qr small { display: block; margin-top: 12px; opacity: .65; }

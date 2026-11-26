@@ -1,4 +1,5 @@
-import { BrowserWindow, dialog } from 'electron';
+import { app, BrowserWindow, dialog } from 'electron';
+import { DriveService } from './drive';
 import { z } from 'zod';
 import { Storage, atomicWrite } from './storage';
 import { SessionService } from './sessions';
@@ -16,6 +17,24 @@ export async function registerSessions(handle: Handle, storage: Storage, window:
     printing = new PrintService(storage, sessions);
   await sessions.init();
   await printing.init();
+  const drive = new DriveService(storage, sessions);
+  await drive.init();
+  if (!drive.status().configured && process.env.LUMA_DRIVE_CREDENTIALS)
+    await drive.importCredentials(process.env.LUMA_DRIVE_CREDENTIALS);
+  app.once('before-quit', () => drive.stop());
+  handle('drive:status', () => drive.status());
+  handle('drive:import', async () => {
+    const result = await dialog.showOpenDialog(window, {
+      title: 'Import Google Desktop OAuth credentials',
+      filters: [{ name: 'Google OAuth JSON', extensions: ['json'] }],
+      properties: ['openFile'],
+    });
+    return result.canceled ? drive.status() : drive.importCredentials(result.filePaths[0]);
+  });
+  handle('drive:connect', () => drive.connect());
+  handle('drive:disconnect', () => drive.disconnect());
+  handle('drive:share', (id) => drive.share(id));
+  handle('drive:retry', (id) => drive.retry(id));
   handle('capture:settings', () =>
     captureSettingsSchema.parse(
       storage.records<CaptureSettings>('settings')[0] ?? defaultCaptureSettings,
@@ -26,7 +45,12 @@ export async function registerSessions(handle: Handle, storage: Storage, window:
   );
   handle('sessions:begin', (t, s) => sessions.begin(t, s));
   handle('sessions:capture', (id, n, bytes) => sessions.capture(id, n, bytes));
-  handle('sessions:finish', (id) => sessions.finish(id));
+  handle('sessions:finish', async (id) => {
+    const session = await sessions.finish(id);
+    // A sharing failure must never make a saved photo or its printing fail.
+    await drive.enqueue(id).catch(() => {});
+    return session;
+  });
   handle('sessions:cancel', (id) => sessions.cancel(id));
   handle('sessions:list', () => sessions.list());
   handle(

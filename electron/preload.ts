@@ -1,6 +1,12 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { StudioAPI } from '../shared/model';
 const api: StudioAPI = {
+  driveStatus: () => ipcRenderer.invoke('drive:status'),
+  importDriveCredentials: () => ipcRenderer.invoke('drive:import'),
+  connectDrive: () => ipcRenderer.invoke('drive:connect'),
+  disconnectDrive: () => ipcRenderer.invoke('drive:disconnect'),
+  sessionShare: (id) => ipcRenderer.invoke('drive:share', id),
+  retryShare: (id) => ipcRenderer.invoke('drive:retry', id),
   getCaptureSettings: () => ipcRenderer.invoke('capture:settings'),
   saveCaptureSettings: (s) => ipcRenderer.invoke('capture:configure', s),
   beginSession: (t, s) => ipcRenderer.invoke('sessions:begin', t, s),

@@ -49,6 +49,7 @@ const nav = [
 ] as const;
 export default function App() {
   const [captureActive, setCaptureActive] = useState(false);
+  const [clientSide, setClientSide] = useState(false);
   const s = useStudio(),
     [page, setPage] = useState('Frame Designer'),
     [templates, setTemplates] = useState<Template[]>([]);
@@ -190,6 +191,7 @@ export default function App() {
     });
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (clientSide) return;
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && ['s', 'z', 'y', 'd', 'c', 'v'].includes(e.key.toLowerCase())) {
@@ -236,7 +238,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [s, busy]);
+  }, [s, busy, clientSide]);
   const reorder = (id: string, delta: number) =>
     s.change((t) => {
       const index = t.layers.findIndex((l) => l.id === id),
@@ -261,7 +263,7 @@ export default function App() {
     s.select([l.id]);
   };
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${clientSide ? 'client-shell' : ''}`}>
       <input
         ref={fileInput}
         type="file"
@@ -314,11 +316,27 @@ export default function App() {
       <main>
         <header className="topbar">
           <div className="breadcrumb">
-            Workspace <span>/</span> <strong>{page}</strong>
+            {clientSide ? 'Luma Photobooth' : 'Workspace'} <span>/</span>{' '}
+            <strong>{clientSide ? 'Client photoshoot' : page}</strong>
           </div>
           <div className="topbar-right">
+            <label className="client-mode-toggle">
+              <span>Client Side</span>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Client Side"
+                checked={clientSide}
+                disabled={captureActive || busy}
+                onChange={(e) => {
+                  setClientSide(e.target.checked);
+                  setHelp(false);
+                }}
+              />
+              <span className="client-toggle-track" aria-hidden="true" />
+            </label>
             <span className="milestone">
-              <span /> Designer milestone
+              <span /> Offline studio
             </span>
             <button className="icon" title="Keyboard shortcuts" onClick={() => setHelp(true)}>
               <CircleHelp size={19} />
@@ -356,7 +374,16 @@ export default function App() {
             and print-resolution export.
           </div>
         )}
-        {page === 'Frame Designer' ? (
+        {clientSide ? (
+          <CaptureWorkspace
+            key="client"
+            clientSide
+            page="Start Photobooth"
+            templates={templates}
+            currentTemplate={s.template}
+            onActiveChange={setCaptureActive}
+          />
+        ) : page === 'Frame Designer' ? (
           <>
             <div className="document-bar">
               <div className="row">
@@ -638,7 +665,7 @@ export default function App() {
           </div>
         )}
       </main>
-      {notice && (
+      {notice && !clientSide && (
         <div role={error ? 'alert' : 'status'} className={`toast ${error ? 'error' : ''}`}>
           <span>
             {error ? 'Unable to complete action' : 'All set'}

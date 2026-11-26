@@ -3,7 +3,7 @@ import type { Template } from './model';
 export const captureSettingsSchema = z.object({
   source: z.enum(['webcam', 'digicam', 'demo']),
   deviceId: z.string().max(300),
-  mirror: z.boolean().default(false),
+  mirror: z.boolean().default(true),
   eventName: z.string().trim().min(1).max(100),
   countdown: z.number().int().min(0).max(10),
   delay: z.number().int().min(0).max(10),
@@ -17,7 +17,7 @@ export type CaptureSettings = z.infer<typeof captureSettingsSchema>;
 export const defaultCaptureSettings: CaptureSettings = {
   source: 'webcam',
   deviceId: '',
-  mirror: false,
+  mirror: true,
   eventName: 'My event',
   countdown: 3,
   delay: 1,

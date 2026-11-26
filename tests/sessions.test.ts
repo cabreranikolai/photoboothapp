@@ -54,7 +54,9 @@ describe('capture sessions', () => {
       await service.cancel(s.id);
     }
     const { mirror: _mirror, ...legacy } = settings;
-    expect(captureSettingsSchema.parse(legacy).mirror).toBe(false);
+    expect(captureSettingsSchema.parse(legacy).mirror).toBe(true);
+    expect(defaultCaptureSettings.mirror).toBe(true);
+    expect(captureSettingsSchema.parse({ ...legacy, mirror: false }).mirror).toBe(false);
   });
   it('saves originals before composing, uses all captures and preserves retakes', async () => {
     const s = await service.begin(sampleTemplate(), settings);

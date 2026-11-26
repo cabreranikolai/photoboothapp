@@ -1,3 +1,4 @@
+import { FrameThumbnail } from './FrameThumbnail';
 import { Plus, X } from 'lucide-react';
 import type { Template } from '../../shared/model';
 export function TemplateCard({
@@ -11,34 +12,8 @@ export function TemplateCard({
 }) {
   return (
     <article className="template-card">
-      <button className="template-cover" onClick={open}>
-        <div
-          className="mini-paper"
-          style={{ background: t.background, aspectRatio: `${t.width}/${t.height}` }}
-        >
-          {t.layers
-            .filter((l) => l.visible)
-            .map((l) => (
-              <div
-                key={l.id}
-                style={{
-                  position: 'absolute',
-                  left: `${(l.x / t.width) * 100}%`,
-                  top: `${(l.y / t.height) * 100}%`,
-                  width: `${(l.width / t.width) * 100}%`,
-                  height: `${(l.height / t.height) * 100}%`,
-                  background: l.type === 'photo' ? '#bdccbf' : 'transparent',
-                  transformOrigin: 'top left',
-                  transform: `rotate(${l.rotation}deg)`,
-                  fontSize: 7,
-                  overflow: 'hidden',
-                  color: l.color,
-                }}
-              >
-                {l.type === 'text' ? l.text : l.type === 'photo' ? l.capture : ''}
-              </div>
-            ))}
-        </div>
+      <button className="template-cover" aria-label={`Select frame ${t.name}`} onClick={open}>
+        <FrameThumbnail template={t} />
       </button>
       <div className="template-info">
         <div>

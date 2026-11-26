@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Play, Square, Printer, Download, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { Button } from './ui/button';
+import { ClientPhotoshoot, type ClientStep } from './ClientPhotoshoot';
+import { DriveSettings, SessionQR } from './DriveSharing';
 import type { Template } from '../../shared/model';
 import {
   defaultCaptureSettings,
@@ -32,12 +34,16 @@ export function CaptureWorkspace({
   templates,
   currentTemplate,
   onActiveChange,
+  clientSide = false,
 }: {
   page: string;
   templates: Template[];
   currentTemplate: Template;
   onActiveChange(active: boolean): void;
+  clientSide?: boolean;
 }) {
+  const [clientStep, setClientStep] = useState<ClientStep>('welcome');
+  const [initialized, setInitialized] = useState(false);
   const [settings, setSettings] = useState<CaptureSettings>(defaultCaptureSettings),
     [templateId, setTemplateId] = useState(currentTemplate.id);
   const [sessions, setSessions] = useState<PhotoSession[]>([]),
@@ -64,7 +70,11 @@ export function CaptureWorkspace({
     running = useRef(false),
     cancel = useRef<AbortController | undefined>(undefined),
     current = useRef<PhotoSession | undefined>(undefined);
-  const allTemplates = [currentTemplate, ...templates.filter((t) => t.id !== currentTemplate.id)],
+  const allTemplates = clientSide
+      ? templates.length
+        ? templates
+        : [currentTemplate]
+      : [currentTemplate, ...templates.filter((t) => t.id !== currentTemplate.id)],
     template = allTemplates.find((t) => t.id === templateId) ?? currentTemplate;
   const refresh = async () => {
     const [s, j, p] = await Promise.all([
@@ -89,6 +99,7 @@ export function CaptureWorkspace({
     void work(async () => {
       setSettings(await api().getCaptureSettings());
       await refresh();
+      setInitialized(true);
     });
     return () => {
       cancel.current?.abort();
@@ -97,14 +108,14 @@ export function CaptureWorkspace({
     };
   }, []);
   useEffect(() => {
-    onActiveChange(active);
-  }, [active, onActiveChange]);
+    onActiveChange(active || busy);
+  }, [active, busy, onActiveChange]);
   useEffect(() => {
     if (video.current && stream) {
       video.current.srcObject = stream;
       void video.current.play().catch((e) => setMessage(String(e)));
     }
-  }, [stream, page, image]);
+  }, [stream, page, image, clientStep]);
   useEffect(() => {
     if (
       !connected ||
@@ -219,6 +230,7 @@ export function CaptureWorkspace({
     }
     running.current = true;
     setBusy(true);
+    if (clientSide) setClientStep('shooting');
     setMessage('');
     setImage('');
     setPhotos([]);
@@ -258,6 +270,7 @@ export function CaptureWorkspace({
       }
       if (signal.aborted) throw new Error('Session cancelled.');
       setProgress('Rendering your print-ready composition…');
+      if (clientSide) setClientStep('saving');
       s = await api().finishSession(s.id);
       current.current = s;
       setSession(s);
@@ -269,8 +282,17 @@ export function CaptureWorkspace({
         await api().printSession(s.id, settings.printer, settings.copies);
         setMessage('Print queued. Check Print Manager for submission status.');
       }
+      if (clientSide) setClientStep('complete');
     } catch (e) {
       setMessage(String(e));
+      if (clientSide)
+        setClientStep(
+          current.current?.status === 'complete'
+            ? 'complete'
+            : current.current
+              ? 'shooting'
+              : 'ready',
+        );
       setProgress(
         signal.aborted ? 'Session cancelled' : 'Session paused — your originals are safe',
       );
@@ -280,6 +302,10 @@ export function CaptureWorkspace({
           current.current = stopped;
           setSession(stopped);
           setActive(false);
+          if (clientSide) {
+            setClientStep('ready');
+            setPhotos([]);
+          }
           await refresh();
         } catch (error) {
           setMessage(String(error));
@@ -303,6 +329,10 @@ export function CaptureWorkspace({
       current.current = undefined;
       setSession(undefined);
       setProgress('Ready for your next moment');
+      if (clientSide) {
+        setClientStep('ready');
+        setPhotos([]);
+      }
       await refresh();
     }
   };
@@ -395,6 +425,56 @@ export function CaptureWorkspace({
       </p>
     </>
   );
+  if (clientSide)
+    return (
+      <ClientPhotoshoot
+        sessionId={session?.status === 'complete' ? session.id : undefined}
+        step={clientStep}
+        eventName={settings.eventName}
+        demo={settings.source === 'demo'}
+        initialized={initialized}
+        busy={busy}
+        active={active}
+        connected={connected}
+        template={template}
+        templates={allTemplates.filter((t) =>
+          t.layers.some((l) => l.type === 'photo' && l.visible),
+        )}
+        preview={preview}
+        photos={photos}
+        message={message}
+        progress={progress}
+        onStep={setClientStep}
+        onSelect={(t) => {
+          setTemplateId(t.id);
+          setClientStep('ready');
+          setImage('');
+          setPhotos([]);
+          if (!connected) {
+            setBusy(true);
+            void work(connect).finally(() => setBusy(false));
+          }
+        }}
+        onConnect={() => {
+          setBusy(true);
+          void work(connect).finally(() => setBusy(false));
+        }}
+        onStart={() => void start(active)}
+        onCancel={() => void work(cancelSession)}
+        onNext={() => {
+          if (running.current || active) return;
+          setClientStep('welcome');
+          setImage('');
+          setPhotos([]);
+          setMessage('');
+          setSession(undefined);
+          setSelected(undefined);
+          current.current = undefined;
+          setCountdown(null);
+          setProgress('Ready for your next moment');
+        }}
+      />
+    );
   return (
     <div className="capture-workspace">
       {message && (
@@ -475,6 +555,7 @@ export function CaptureWorkspace({
             )}
           </div>
           <aside className="capture-controls panel">
+            <DriveSettings />
             <fieldset disabled={busy}>
               <section>
                 <div className="section-heading">Camera connection</div>
@@ -751,6 +832,7 @@ export function CaptureWorkspace({
             </section>
             {selected && (
               <section>
+                {selected.status === 'complete' && <SessionQR key={selected.id} sessionId={selected.id} />}
                 <h3>{selected.eventName}</h3>
                 {image && (
                   <img

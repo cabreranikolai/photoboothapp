@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { SessionAPI } from './sessions';
+import type { DriveAPI } from './drive';
 const coordinate = z.number().finite().min(-12000).max(12000);
 export const layerSchema = z.object({
   id: z.string().uuid(),
@@ -48,7 +49,7 @@ export interface Asset {
   height: number;
   dataUrl: string;
 }
-export interface StudioAPI extends SessionAPI {
+export interface StudioAPI extends SessionAPI, DriveAPI {
   listTemplates(): Promise<Template[]>;
   saveTemplate(template: Template): Promise<void>;
   deleteTemplate(id: string): Promise<void>;

@@ -1,6 +1,6 @@
 {
   "name": "luma-photobooth",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Offline DSLR photobooth and precise frame designer",
@@ -14,14 +14,18 @@
     "test": "vitest run",
     "test:desktop": "node scripts/smoke.mjs",
     "test:capture": "node scripts/capture-smoke.mjs",
+    "test:client": "node scripts/client-smoke.mjs",
     "package:win": "npm run build && electron-builder --win nsis"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.3",
+    "@types/qrcode": "^1.5.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "google-auth-library": "^11.3.4",
     "konva": "^10.0.0",
     "lucide-react": "^0.468.0",
+    "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-konva": "^19.2.0",
